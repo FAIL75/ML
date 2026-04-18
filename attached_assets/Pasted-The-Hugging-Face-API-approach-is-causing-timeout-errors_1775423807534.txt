@@ -1,0 +1,20 @@
+The Hugging Face API approach is causing timeout errors ("cold start" issues). To ensure the demo runs perfectly, we are going to pivot and use Pollinations.ai for the "Visualize Your Fit" feature. It is 100% free, requires no API keys, and generates images via a simple GET request URL.
+
+Please update the full-stack code with the following changes:
+
+### 1. Backend Updates (FastAPI - `main.py`)
+* Remove the `requests` library and any Hugging Face authorization code or environment variables.
+* Import `urllib.parse`.
+* Create a new helper function: `def generate_virtual_tryon_url(shape, skin, undertone, recommended_colors, size):`
+* Inside this function, construct a detailed fashion prompt string using these variables. (e.g., "A high quality fashion photography shot of a model with [skin] skin tone and [undertone] undertones, with a [shape] body shape, wearing a perfectly fitted size [size] outfit in [recommended_colors] colors. Studio lighting, 4k, Vogue style.")
+* URL-encode that prompt string using `urllib.parse.quote()`.
+* Construct and return the final image URL: `f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=512&height=768&nologo=true"`
+* Update the `/analyze` POST route: After your ML code makes its predictions, call this new URL generator function and include the resulting URL in the JSON response under the key `"tryon_image_url"`.
+
+### 2. Frontend Updates (HTML/JS)
+* Locate the "Visualize Your Fit" container in the Results Dashboard. Ensure there is an `<img>` tag ready to display the result.
+* Update the frontend JavaScript that handles the `/analyze` response.
+* **Loading State:** While waiting for the backend to respond, set the image `src` to a placeholder or show a loading spinner with the text "Generating your custom virtual try-on...".
+* **Success State:** Once the JSON response is received from the backend, take the `tryon_image_url` and assign it directly to the `src` attribute of the image tag. The browser will automatically fetch and render the Pollinations image.
+
+Make sure the UI still looks clean, modern, and handles the image loading gracefully!

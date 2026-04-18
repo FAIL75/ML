@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: FitAI Fashion Stylist API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: analyze
+    description: Fashion analysis operations
+  - name: chat
+    description: AI chat operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /analyze:
+    post:
+      operationId: analyzeImage
+      tags: [analyze]
+      summary: Analyze uploaded image for fashion recommendations
+      description: Accepts an image upload and returns body shape analysis plus fashion recommendations
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file to analyze
+                height:
+                  type: string
+                  description: Optional user height (e.g. "5ft 6in")
+                weight:
+                  type: string
+                  description: Optional user weight (e.g. "140 lbs")
+              required:
+                - file
+      responses:
+        "200":
+          description: Analysis results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "422":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /chat:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to the AI styling assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: AI assistant response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    BodyMetrics:
+      type: object
+      properties:
+        body_shape:
+          type: string
+          description: "Detected body shape (e.g. Hourglass, Rectangle, Triangle)"
+        torso_length:
+          type: string
+          description: "Torso length classification (Short Torso, Balanced, Long Torso)"
+        skin_tone:
+          type: string
+          description: "Detected skin tone (e.g. Fair, Medium, Dark)"
+        undertone:
+          type: string
+          description: "Color undertone (Warm, Cool, Neutral)"
+        eye_color:
+          type: string
+          description: "Estimated eye color"
+        hair_color:
+          type: string
+          description: "Estimated hair color"
+      required:
+        - body_shape
+        - torso_length
+        - skin_tone
+        - undertone
+        - eye_color
+        - hair_color
+    FashionRecommendations:
+      type: object
+      properties:
+        recommended_colors:
+          type: string
+        avoid_colors:
+          type: string
+        fitting_style:
+          type: string
+        materials:
+          type: string
+        patterns:
+          type: string
+        jewelry_metal:
+          type: string
+        shoes:
+          type: string
+        do_exaggerate:
+          type: string
+        dont_exaggerate:
+          type: string
+        fabric_nature:
+          type: string
+      required:
+        - recommended_colors
+        - avoid_colors
+        - fitting_style
+        - materials
+        - patterns
+        - jewelry_metal
+        - shoes
+        - do_exaggerate
+        - dont_exaggerate
+        - fabric_nature
+    AnalysisResult:
+      type: object
+      properties:
+        processed_image_url:
+          type: string
+          description: URL of the background-removed image
+        metrics:
+          $ref: "#/components/schemas/BodyMetrics"
+        recommendations:
+          $ref: "#/components/schemas/FashionRecommendations"
+        visualization_prompt:
+          type: string
+          description: The prompt used to generate the virtual try-on visualization
+        tryon_image_url:
+          type: string
+          description: Pollinations.ai URL for the AI-generated virtual try-on image
+      required:
+        - processed_image_url
+        - metrics
+        - recommendations
+        - visualization_prompt
+        - tryon_image_url
+    ChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        context:
+          type: object
+          description: Optional analysis context (metrics and recommendations) for personalized styling advice
+          additionalProperties: true
+      required:
+        - message
+    ChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+      required:
+        - reply
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+        - detail

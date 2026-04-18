@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FitAI: AI-Powered Fashion Stylist"
+version = "1.0.0"
+id = "artifacts/fitai"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19587
+
+[services.development]
+run = "pnpm --filter @workspace/fitai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fitai", "run", "build" ]
+publicDir = "artifacts/fitai/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19587"
+BASE_PATH = "/"

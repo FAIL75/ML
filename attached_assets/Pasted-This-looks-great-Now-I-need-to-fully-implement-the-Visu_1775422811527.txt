@@ -1,0 +1,18 @@
+This looks great! Now, I need to fully implement the "Visualize Your Fit" feature on the Results Dashboard. 
+
+Please update both the frontend and the FastAPI backend to generate and display an image of the user wearing the ML-suggested clothing.
+
+### 1. Frontend Updates (Results Dashboard)
+* Add a new, prominent box/card next to or below the ML predictions titled: "Visualize Your Fit".
+* **Loading State:** Image generation takes time. When the `/analyze` route is called, this box should show a sleek loading spinner or skeleton loader with the text "Generating your custom virtual try-on via Hugging Face...".
+* **Success State:** Once the backend returns the image URL or Base64 data, display the generated image beautifully inside this box with a subtle shadow and rounded corners.
+
+### 2. Backend Updates (FastAPI integration with Hugging Face)
+* Import the `requests` library in `main.py`.
+* Create a new function called `generate_virtual_tryon(extracted_features, clothing_recommendations)`.
+* This function should construct a text prompt based on the ML output. For example: "A fashion photography shot of a person with [Skin Tone] skin, wearing a [Size] [Recommended Color] [Recommended Style], highly detailed, 4k, Vogue magazine style."
+* Make a POST request to a free Hugging Face Inference API (use `stabilityai/stable-diffusion-xl-base-1.0` as the default endpoint for now). 
+* The API request MUST use an authorization header fetching a token from the environment variables: `headers = {"Authorization": f"Bearer {os.environ['HUGGINGFACE_API_KEY']}"}`.
+* Update the main `/analyze` route: After running the OpenCV and Random Forest code, pass the results to `generate_virtual_tryon()`. Wait for the image response, convert it to Base64 (or save it temporarily and return the path), and include it in the final JSON response sent back to the frontend.
+
+Please rewrite the necessary parts of `main.py` and the `index.html`/JavaScript to make this UI and API call work seamlessly.
